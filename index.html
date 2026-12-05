@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#d5e4de">
+  <title>ACG島嶼｜作品探索地圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ChenYuluoyan&family=Klee+One:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script src="script.js" defer></script>
+  <script type="module" src="scene3d.js"></script>
+</head>
+
+<body class="stage-mode">
+  <main class="fullscreen-stage" id="fullscreen-stage">
+    <!-- 左側／主畫面：滿版 3D 島嶼世界 -->
+    <div class="world-container" id="world-container">
+      <div id="three-world" aria-label="全螢幕 3D 八星島嶼漫遊地圖"></div>
+
+      <!-- 左上角品牌與提示小標 -->
+      <div class="stage-brand">
+        <span class="brand-mark">✦</span>
+        <div>
+          <h1>ACG ISLANDS</h1>
+          <p>點島嶼看作品・點小旅人有驚喜</p>
+        </div>
+      </div>
+
+      <!-- 右上互動與視角工具列 -->
+      <div class="scene-toolbar">
+        <button id="weather-toggle-btn" type="button" title="切換白晝、星夜與櫻吹雪氛圍">
+          ☀️ 白晝
+        </button>
+        <button id="head-style-btn" type="button" title="切換小旅人頭部造型（帽子／髮箍／長髮）">
+          🎀 換造型
+        </button>
+        <button id="fortune-pick-btn" type="button" title="隨機過橋並推薦一部今日作品">
+          🎲 今日占卜
+        </button>
+        <button id="wander-step-btn" type="button" title="讓小旅人過橋走訪下一座島嶼">
+          👣 下一島
+        </button>
+        <button id="reset-camera" type="button">
+          ↻ 重設視角
+        </button>
+        <button id="fullscreen-btn" type="button" title="切換瀏覽器全螢幕">
+          ⛶ 全螢幕
+        </button>
+        <button id="toggle-collection-panel" class="primary-btn" type="button">
+          收合清單 ▸
+        </button>
+      </div>
+
+      <!-- 環狀作品衛星選單層（統一以島嶼為中心） -->
+      <div id="radial-works-layer" class="radial-works-layer" aria-live="polite"></div>
+
+      <!-- 彩蛋／占卜提示浮標 -->
+      <div id="scene-toast" class="scene-toast" aria-live="polite"></div>
+
+      <!-- 左下角島嶼說明卡片 -->
+      <div id="island-callout" class="island-callout">
+        <button
+          id="close-island-callout"
+          class="close-callout"
+          type="button"
+          aria-label="關閉"
+        >×</button>
+        <div id="island-callout-content"></div>
+      </div>
+
+      <div id="scene-loading" class="scene-loading">
+        正在載入島嶼世界……
+      </div>
+    </div>
+
+    <!-- 右側（占版面 1/4）：可收合作品收藏面板 -->
+    <aside class="collection-drawer" id="collection" aria-label="右側作品收藏清單">
+      <div class="drawer-header">
+        <div>
+          <span class="eyebrow">COLLECTION</span>
+          <h2>作品收藏</h2>
+        </div>
+        <span id="result-count">共 0 部作品</span>
+      </div>
+
+      <div class="search-row">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="搜尋作品名稱、屬性或關鍵字……"
+          aria-label="搜尋作品"
+        >
+        <button id="clear-filters" type="button">
+          清除
+        </button>
+      </div>
+
+      <div class="tag-explorer" aria-label="標籤快速查詢">
+        <div class="tag-explorer-row">
+          <span class="tag-explorer-label">年代</span>
+          <div id="decade-tag-bar" class="tag-bar"></div>
+        </div>
+        <div class="tag-explorer-row">
+          <span class="tag-explorer-label">屬性</span>
+          <div id="genre-tag-bar" class="tag-bar"></div>
+        </div>
+        <div class="tag-explorer-row">
+          <span class="tag-explorer-label">載體</span>
+          <div id="media-tag-bar" class="tag-bar"></div>
+        </div>
+      </div>
+
+      <div id="active-filter-summary" class="active-filter-summary"></div>
+
+      <div id="works-grid" class="works-grid"></div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        找不到符合條件的作品，可以按「全部」重新瀏覽。
+      </div>
+    </aside>
+
+    <!-- 作品詳細簡介與連結彈窗 -->
+    <div id="work-modal" class="work-modal" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-work-title">
+        <button id="close-work-modal" type="button" aria-label="關閉">×</button>
+        <div id="work-modal-content"></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
