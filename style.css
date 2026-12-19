@@ -996,6 +996,7 @@ button {
 
   /* 5. 清單改為獨立全寬區塊，並統一字體避免粗細跑掉 */
   .collection-drawer {
+    scroll-margin-top: 12px;
     width: 100%;
     max-width: none;
     min-width: 0;
