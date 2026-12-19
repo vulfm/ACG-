@@ -982,18 +982,11 @@ button {
     padding: 10px 12px;
   }
 
-  .radial-works-layer {
-    z-index: 7;
-  }
-
+  .radial-works-layer,
+  .radial-center-dot,
   .radial-work-node {
-    max-width: 38vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 11px;
-    padding: 4px 9px;
+    display: none !important;
   }
-
   /* 4. Toast 移到工具列正下方，不蓋島嶼也不蓋標題 */
   .scene-toast {
     top: 98px;
