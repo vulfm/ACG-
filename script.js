@@ -618,6 +618,22 @@ function getWorkGenreTags(work) {
   return Array.isArray(work.tags) ? work.tags : [work.tags].filter(Boolean);
 }
 
+function scrollDrawerIntoViewOnMobile() {
+  if (window.innerWidth > 900) return;
+
+  if (collectionCollapsed) {
+    collectionCollapsed = false;
+    syncCollectionDrawer();
+  }
+
+  const drawer = $("collection") || document.querySelector(".collection-drawer");
+  if (!drawer) return;
+
+  requestAnimationFrame(() => {
+    drawer.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
 function showSceneToast(message, duration = 2600) {
   const el = $("scene-toast");
   if (!el) return;
@@ -1022,6 +1038,7 @@ function selectIslandFrom3D(id, screenPt = null) {
 
   if (selectedIsland) {
     window.moveWalkerToIsland?.(selectedIsland);
+    scrollDrawerIntoViewOnMobile();
   }
 }
 
@@ -1051,6 +1068,7 @@ function renderIslandCallout(id) {
   $("expand-and-show")?.addEventListener("click", () => {
     collectionCollapsed = false;
     syncCollectionDrawer();
+    scrollDrawerIntoViewOnMobile();
   });
 
   panel.classList.add("visible");
