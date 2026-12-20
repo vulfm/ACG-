@@ -627,31 +627,37 @@ function scrollDrawerIntoViewOnMobile() {
   }
 
   const drawer = $("collection") || document.querySelector(".collection-drawer");
-  if (!drawer) return;
+  if (!drawer) {
+    showSceneToast("找不到清單元素", 1500);
+    return;
+  }
   drawer.hidden = false;
 
-  // 優先對準「作品收藏」標題區，沒有就對準整個清單區塊
   const target = drawer.querySelector(".drawer-header, h2") || drawer;
-
-  // 找出真正負責捲動的容器
-  const stage = $("fullscreen-stage") || document.querySelector(".fullscreen-stage");
-  const isStageScrollable = stage && stage.scrollHeight > stage.clientHeight;
 
   requestAnimationFrame(() => {
     setTimeout(() => {
-      if (isStageScrollable) {
-        const stageTop = stage.getBoundingClientRect().top;
-        const targetTop = target.getBoundingClientRect().top;
-        stage.scrollTo({
-          top: Math.max(0, stage.scrollTop + (targetTop - stageTop)),
-          behavior: "smooth"
-        });
-      } else {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      // 1. 直接對目標元素呼叫原生 scrollIntoView（不使用 smooth，避免手機動畫被中斷）
+      target.scrollIntoView({ behavior: "auto", block: "start" });
+
+      // 2. 同步對外層容器與整頁補一次絕對位置捲動（保底）
+      const rect = target.getBoundingClientRect();
+      if (Math.abs(rect.top) > 10) {
+        window.scrollBy(0, rect.top);
       }
-    }, 60);
+
+      const stage = $("fullscreen-stage") || document.querySelector(".fullscreen-stage");
+      if (stage && stage.scrollHeight > stage.clientHeight) {
+        const sRect = stage.getBoundingClientRect();
+        stage.scrollTop += rect.top - sRect.top;
+      }
+
+      // 3. 暫時顯示確認提示（測試 OK 後可以刪掉這行）
+      showSceneToast("已捲動至作品收藏", 1200);
+    }, 80);
   });
 }
+
 function showSceneToast(message, duration = 2600) {
   const el = $("scene-toast");
   if (!el) return;
