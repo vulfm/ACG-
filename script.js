@@ -1060,6 +1060,7 @@ function selectIslandFrom3D(id, screenPt = null) {
 
   if (selectedIsland) {
     window.moveWalkerToIsland?.(selectedIsland);
+    mountCalloutAboveCollectionOnMobile();
     scrollDrawerIntoViewOnMobile();
   }
 }
@@ -1094,6 +1095,23 @@ function renderIslandCallout(id) {
   });
 
   panel.classList.add("visible");
+}
+
+function mountCalloutAboveCollectionOnMobile() {
+  if (!window.matchMedia("(max-width: 900px)").matches) return;
+
+  const drawer = $("collection") || document.querySelector(".collection-drawer");
+  const callout =
+    document.querySelector(".island-callout") ||
+    document.querySelector(".callout-card") ||
+    document.querySelector("[data-island-callout]");
+
+  if (!drawer || !callout) return;
+
+  callout.hidden = false;
+  if (callout.parentElement !== drawer) {
+    drawer.insertBefore(callout, drawer.firstChild);
+  }
 }
 
 function syncCollectionDrawer() {
