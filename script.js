@@ -630,14 +630,25 @@ function scrollDrawerIntoViewOnMobile() {
   if (!drawer) return;
   drawer.hidden = false;
 
+  // 優先對準「作品收藏」標題區，沒有就對準整個清單區塊
+  const target = drawer.querySelector(".drawer-header, h2") || drawer;
+
+  // 找出真正負責捲動的容器
+  const stage = $("fullscreen-stage") || document.querySelector(".fullscreen-stage");
+  const isStageScrollable = stage && stage.scrollHeight > stage.clientHeight;
+
   requestAnimationFrame(() => {
     setTimeout(() => {
-      // 直接計算清單距離整頁頂端的絕對位置，強制捲到該位置
-      const targetY = drawer.getBoundingClientRect().top + window.scrollY - 12;
-      window.scrollTo({
-        top: Math.max(0, targetY),
-        behavior: "smooth"
-      });
+      if (isStageScrollable) {
+        const stageTop = stage.getBoundingClientRect().top;
+        const targetTop = target.getBoundingClientRect().top;
+        stage.scrollTo({
+          top: Math.max(0, stage.scrollTop + (targetTop - stageTop)),
+          behavior: "smooth"
+        });
+      } else {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }, 60);
   });
 }
