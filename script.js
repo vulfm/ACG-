@@ -652,8 +652,6 @@ function scrollDrawerIntoViewOnMobile() {
         stage.scrollTop += rect.top - sRect.top;
       }
 
-      // 3. 暫時顯示確認提示（測試 OK 後可以刪掉這行）
-      showSceneToast("已捲動至作品收藏", 1200);
     }, 80);
   });
 }
