@@ -618,6 +618,26 @@ function getWorkGenreTags(work) {
   return Array.isArray(work.tags) ? work.tags : [work.tags].filter(Boolean);
 }
 
+function mountCalloutAboveCollectionOnMobile() {
+  const drawer = $("collection") || document.querySelector(".collection-drawer");
+  const stage = $("fullscreen-stage") || document.querySelector(".fullscreen-stage");
+  const callout = $("island-callout") || document.querySelector(".island-callout");
+  if (!callout) return;
+
+  const isMobile = window.matchMedia("(max-width: 900px)").matches;
+  if (isMobile && drawer) {
+    if (!callout.dataset.origParentId && callout.parentElement) {
+      callout.dataset.origParentId = callout.parentElement.id || "";
+    }
+    if (callout.parentElement !== drawer) {
+      drawer.insertBefore(callout, drawer.firstChild);
+    }
+  } else if (!isMobile && stage && callout.parentElement === drawer) {
+    const origParent = callout.dataset.origParentId ? $(callout.dataset.origParentId) : null;
+    (origParent || stage).appendChild(callout);
+  }
+}
+
 function scrollDrawerIntoViewOnMobile() {
   if (!window.matchMedia("(max-width: 900px)").matches) return;
 
@@ -627,20 +647,19 @@ function scrollDrawerIntoViewOnMobile() {
   }
 
   const drawer = $("collection") || document.querySelector(".collection-drawer");
-  if (!drawer) {
-    showSceneToast("找不到清單元素", 1500);
-    return;
-  }
+  if (!drawer) return;
   drawer.hidden = false;
 
-  const target = drawer.querySelector(".drawer-header, h2") || drawer;
+  const callout = drawer.querySelector("#island-callout, .island-callout");
+  const target =
+    (callout && !callout.hidden ? callout : null) ||
+    drawer.querySelector(".drawer-header, h2") ||
+    drawer;
 
   requestAnimationFrame(() => {
     setTimeout(() => {
-      // 1. 直接對目標元素呼叫原生 scrollIntoView（不使用 smooth，避免手機動畫被中斷）
       target.scrollIntoView({ behavior: "auto", block: "start" });
 
-      // 2. 同步對外層容器與整頁補一次絕對位置捲動（保底）
       const rect = target.getBoundingClientRect();
       if (Math.abs(rect.top) > 10) {
         window.scrollBy(0, rect.top);
@@ -651,7 +670,6 @@ function scrollDrawerIntoViewOnMobile() {
         const sRect = stage.getBoundingClientRect();
         stage.scrollTop += rect.top - sRect.top;
       }
-
     }, 80);
   });
 }
@@ -915,7 +933,6 @@ function escapeHTML(value) {
 }
 
 function openWorkModal(work, badgeText = "") {
-  // 點開作品時，小旅人固定跟著移動到作品所屬的島嶼
   if (work.islands && work.islands.length > 0) {
     const targetIslandId =
       selectedIsland && work.islands.includes(selectedIsland)
@@ -990,7 +1007,6 @@ function recommendWorkFromIsland(islandId, sourceLabel = "小旅人私心推坑"
   );
 }
 
-// 統一以「島嶼投影中心」為圓心的環狀選單
 function renderIslandWorksBoxAndRing(islandId) {
   const ringLayer = $("radial-works-layer");
   if (!ringLayer) return;
@@ -1040,7 +1056,6 @@ function renderIslandWorksBoxAndRing(islandId) {
   });
 }
 
-// 點擊海面／空白處關閉環狀選單與島嶼卡片
 function clearIslandSelection() {
   if (!selectedIsland) return;
   selectedIsland = null;
@@ -1071,12 +1086,14 @@ function renderIslandCallout(id) {
 
   if (!id) {
     panel.classList.remove("visible");
+    panel.hidden = true;
     return;
   }
 
   const island = getIsland(id);
   if (!island) return;
 
+  panel.hidden = false;
   const count = works.filter(w => w.islands.includes(id)).length;
 
   $("island-callout-content").innerHTML = `
@@ -1097,23 +1114,6 @@ function renderIslandCallout(id) {
   panel.classList.add("visible");
 }
 
-function mountCalloutAboveCollectionOnMobile() {
-  if (!window.matchMedia("(max-width: 900px)").matches) return;
-
-  const drawer = $("collection") || document.querySelector(".collection-drawer");
-  const callout =
-    document.querySelector(".island-callout") ||
-    document.querySelector(".callout-card") ||
-    document.querySelector("[data-island-callout]");
-
-  if (!drawer || !callout) return;
-
-  callout.hidden = false;
-  if (callout.parentElement !== drawer) {
-    drawer.insertBefore(callout, drawer.firstChild);
-  }
-}
-
 function syncCollectionDrawer() {
   const container = $("fullscreen-stage") || $("explorer-workspace");
   const drawer = $("collection");
@@ -1130,6 +1130,7 @@ function syncCollectionDrawer() {
   }
 
   requestAnimationFrame(() => {
+    mountCalloutAboveCollectionOnMobile();
     window.resize3DMap?.();
     if (selectedIsland) renderIslandWorksBoxAndRing(selectedIsland);
   });
@@ -1174,6 +1175,7 @@ window.showSceneToast = showSceneToast;
 document.addEventListener("DOMContentLoaded", () => {
   renderAllViews();
   syncCollectionDrawer();
+  window.addEventListener("resize", mountCalloutAboveCollectionOnMobile);
 
   $("search-input")?.addEventListener("input", event => {
     searchKeyword = event.target.value;
@@ -1197,6 +1199,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderIslandWorksBoxAndRing(selectedIsland);
     renderAllViews();
     window.moveWalkerToIsland?.(nextIsland.id);
+    mountCalloutAboveCollectionOnMobile();
   });
 
   $("fortune-pick-btn")?.addEventListener("click", () => {
@@ -1206,6 +1209,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderIslandWorksBoxAndRing(selectedIsland);
     renderAllViews();
     window.moveWalkerToIsland?.(randomIsland.id);
+    mountCalloutAboveCollectionOnMobile();
     showSceneToast(`🎲 小旅人正過橋前往「${randomIsland.name}」為你占卜今日作品…`, 2200);
     setTimeout(() => {
       recommendWorkFromIsland(randomIsland.id, "今日心情占卜推薦");
@@ -1214,7 +1218,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("close-work-modal")?.addEventListener("click", closeWorkModal);
   $("close-island-callout")?.addEventListener("click", () => {
-    renderIslandCallout(null);
+    clearIslandSelection();
   });
 
   $("work-modal")?.addEventListener("click", event => {
