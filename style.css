@@ -922,7 +922,6 @@ button {
 }
 
 /* 平板與手機：讓標題與工具列不再絕對定位重疊 */
-/* 平板與手機：讓標題與工具列不再絕對定位重疊 */
 @media (max-width: 900px) {
   html,
   body {
@@ -977,10 +976,13 @@ button {
     display: none !important;
   }
 
-  .island-callout,
+  .island-callout:not(.visible) {
+    display: none !important;
+  }
+
   .island-callout.visible,
-  .fullscreen-stage.has-radial-menu .island-callout,
-  .explorer-workspace.has-radial-menu .island-callout {
+  .fullscreen-stage.has-radial-menu .island-callout.visible,
+  .explorer-workspace.has-radial-menu .island-callout.visible {
     display: block !important;
     position: static !important;
     left: auto !important;
@@ -1045,10 +1047,5 @@ button {
     white-space: nowrap;
     font-size: 11px;
     padding: 5px 9px;
-  }
-
-  /* 環狀選單展開時，在手機上把左下角說明卡降為精簡列，留出中央空間 */
-  .radial-works-layer:not(:empty) ~ .island-callout {
-    display: none;
   }
 }
