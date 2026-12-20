@@ -619,7 +619,7 @@ function getWorkGenreTags(work) {
 }
 
 function scrollDrawerIntoViewOnMobile() {
-  if (window.innerWidth > 900) return;
+  if (!window.matchMedia("(max-width: 900px)").matches) return;
 
   if (collectionCollapsed) {
     collectionCollapsed = false;
@@ -628,12 +628,19 @@ function scrollDrawerIntoViewOnMobile() {
 
   const drawer = $("collection") || document.querySelector(".collection-drawer");
   if (!drawer) return;
+  drawer.hidden = false;
 
   requestAnimationFrame(() => {
-    drawer.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => {
+      // 直接計算清單距離整頁頂端的絕對位置，強制捲到該位置
+      const targetY = drawer.getBoundingClientRect().top + window.scrollY - 12;
+      window.scrollTo({
+        top: Math.max(0, targetY),
+        behavior: "smooth"
+      });
+    }, 60);
   });
 }
-
 function showSceneToast(message, duration = 2600) {
   const el = $("scene-toast");
   if (!el) return;
